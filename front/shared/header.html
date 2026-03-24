@@ -1,0 +1,24 @@
+<!-- SHARED HEADER COMPONENT -->
+<head>
+  <meta charset="UTF-8" />
+  <title>Algo Strategy Premium</title>
+  <link rel="icon" type="image/png" href="../assets/img/algo-strategy-favicon.png" />
+  
+  <!-- Charts Library -->
+  <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+s
+  <!-- Excel Library -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  
+  <!-- DATA SOURCE -->
+  <script>
+    (function () {
+      const savedSource = localStorage.getItem("algo_data_source") || "current_data.js";
+      document.write('<script src="../../' + savedSource + "?v=" + new Date().getTime() + '"><\/script>');
+    })();
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/chart.css">
+</head>

@@ -1,0 +1,4 @@
+entry_time,entry_price,quantity,exit_time,exit_price,profit,strategy,exit_reason,target_price,sl_price,basis,entry_order_id,target_order_id,sl_order_id,order_status
+2026-03-16 11:15:00,23171.0,325,2026-03-16 11:19:57,23271.0,32100.0,dummy 1 hr dashboard2 verify,T,23271.0,23136.0,Protocol Verified: [MET] current candle open(23199.00) > 10(10),,,,CLOSED
+2026-03-16 12:15:00,23232.1,0,2026-03-16 12:35:33,23191.0,-400.0,dummy 1 hr dashboard2 verify,SL,23332.1,23197.1,Protocol Verified: [MET] current candle open(23171.00) > 10(10),,,,CLOSED
+2026-03-19 10:15:00,23231.0,325,,,,Connors RSI-2,,23681.38,23220.1,"Protocol Verified: [MET] hourly close(23231.00) > hourly sma 100(0.00), [MET] AND hourly rsi 2(0.46) < 5(5)",,,,OPEN

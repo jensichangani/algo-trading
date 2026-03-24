@@ -1,0 +1,29 @@
+<!-- AUTH OVERLAY COMPONENT -->
+<div id="auth-overlay" class="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-badge">
+      <div class="neural-pulse"></div>
+      Live Execution Protocol
+    </div>
+    <div class="auth-title">Algo<span>Strategy</span></div>
+    <p class="auth-desc">
+      System is in <strong>LIVE</strong> mode. Establish a secure handshake
+      with Upstox to begin data synthesis.
+    </p>
+    <button id="login-btn" class="btn-prime">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+        <polyline points="10 17 15 12 10 7"></polyline>
+        <line x1="15" y1="12" x2="3" y2="12"></line>
+      </svg>
+      Login to upstox Dashboard
+    </button>
+    <div class="auth-input-group">
+      <label>Encrypted Auth Token</label>
+      <input type="text" id="auth-code-input" class="auth-input" placeholder="Paste code from redirected URL..." />
+    </div>
+    <button onclick="submitAuthCode()" class="btn-prime btn-sec">
+      Verify & Start
+    </button>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard 1hr | Algo Strategy</title>
+
+  <link rel="stylesheet" href="../assets/css/chart.css" />
+
+  <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="icon" type="image/png" href="../assets/img/algo-strategy-favicon.png" />
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script>window.DASHBOARD_MODE = "1hr";</script>
+  <script src="../assets/js/common.js"></script>
+  <script>
+    (function () {
+      document.write(
+        '<script src="../../current_data_1hr.js?v=' +
+        new Date().getTime() +
+        '"><\/script>'
+      );
+    })();
+  </script>
+</head>
+
+<body>
+  <!-- INCLUDE SHARED COMPONENTS -->
+  <script>
+    // Include components using centralized loader to prevent flicker
+    includeComponent("../shared/auth-overlay.html", "body", "afterbegin");
+    includeComponent("../shared/sidebar.html", ".main-content", "beforebegin", true);
+    includeComponent("../shared/footer.html", "body", "beforeend");
+    includeComponent("../shared/orders-modal.html", "body", "beforeend");
+  </script>
+
+  <div class="main-content">
+    <!-- DASHBOARD 1HR SCREEN -->
+    <div id="screen-dashboard" class="screen active">
+      <div class="dashboard">
+        <div class="stat-card">
+          <span class="label">Instrument</span>
+          <span id="display-symbol" class="value" style="color: var(--accent)">NIFTY FUT</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card">
+          <span class="label">PnL Summary</span>
+          <span id="display-pnl" class="value">₹0.00</span>
+        </div>
+        <div class="stat-card">
+          <span class="label">Total Trades</span>
+          <span id="display-trades" class="value">0</span>
+        </div>
+        <div class="stat-card" style="cursor: pointer;" onclick="toggleAudio()">
+          <span class="label">Audio Alerts</span>
+          <span id="audio-toggle-btn" class="value p-neg">🔇 Alerts Off</span>
+        </div>
+        <div class="stat-divider"></div>
+
+        <div class="ohlc-grid">
+          <div><span>OPEN</span><strong id="v-o">-</strong></div>
+          <div><span>HIGH</span><strong id="v-h">-</strong></div>
+          <div><span>LOW</span><strong id="v-l">-</strong></div>
+          <div><span>CLOSE</span><strong id="v-c">-</strong></div>
+          <div><span>VOLUME</span><strong id="v-v">-</strong></div>
+          <div style="grid-column: span 5; height: 1px; background: var(--border); margin: 6px 0;"></div>
+          <div><span>SMA5</span><strong id="v-sma5">-</strong></div>
+          <div><span>EMA20</span><strong id="v-ema20">-</strong></div>
+          <div><span>SMA100</span><strong id="v-sma100">-</strong></div>
+          <div><span>RSI2</span><strong id="v-rsi2">-</strong></div>
+          <div><span>ADX14</span><strong id="v-adx14">-</strong></div>
+          <div style="grid-column: span 5; height: 1px; background: var(--border); margin: 6px 0;"></div>
+          <div><span>BODY</span><strong id="v-b">-</strong></div>
+          <div><span>HEAD</span><strong id="v-he">-</strong></div>
+          <div style="grid-column: span 3"><span>TAIL</span><strong id="v-ta">-</strong></div>
+        </div>
+
+        <div id="status-tag" class="live-tag">
+          <span class="dot"></span>LIVE 1HR
+        </div>
+        <div id="siren-banner" class="siren-alert-banner" style="display: none;">
+          <span class="siren-icon">🔔</span> SIREN ALERT ACTIVE (30s)
+        </div>
+      </div>
+
+      <div id="chart-container">
+        <!-- Floating Chart Legend (Upstox Style) -->
+        <div id="chart-legend" style="position: absolute; top: 15px; left: 15px; z-index: 100; pointer-events: none; font-family: 'Inter', sans-serif; font-size: 11px; color: #8b949e; display: flex; flex-direction: column; gap: 4px; background: rgba(5,7,10,0.6); padding: 8px; border-radius: 4px; backdrop-filter: blur(4px);">
+          <div id="leg-symbol" style="font-weight: 800; color: #fff; font-size: 12px; margin-bottom: 2px;">NIFTY 50 · 1h · NSE</div>
+          <div style="display: flex; gap: 12px;">
+            <span style="color: #58a6ff;">SMA 5 <strong id="l-sma5" style="color:#fff">-</strong></span>
+            <span style="color: #ff9800;">EMA 20 <strong id="l-ema20" style="color:#fff">-</strong></span>
+            <span style="color: #f23645;">SMA 100 <strong id="l-sma100" style="color:#fff">-</strong></span>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <span style="color: #9c27b0;">RSI 2 <strong id="l-rsi2" style="color:#fff">-</strong></span>
+            <span style="color: #f44336;">ADX 14 <strong id="l-adx14" style="color:#fff">-</strong></span>
+          </div>
+        </div>
+        <div id="chart"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/historic.js"></script>
+  <script src="../assets/js/dashboard_1hr.js"></script>
+  <script src="../assets/js/strategy.js"></script>
+  <script src="../assets/js/trade-orders.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<!-- testing Dev Branch -->
+<head>
+  <meta charset="UTF-8" />
+  <title>Algo Strategy | PREMIUM DASHBOARD</title>
+  <link rel="icon" type="image/png" href="assets/img/algo-strategy-favicon.png" />
+  <!-- Charts Library -->
+  <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+  <!-- Excel Library -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  
+  <!-- DATA SOURCE (Written by Python Bot) -->
+  <script>
+    (function () {
+      const savedSource =
+        localStorage.getItem("algo_data_source") || "current_data.js";
+      document.write(
+        '<script src="' +
+        savedSource +
+        "?v=" +
+        new Date().getTime() +
+        '"><\/script>',
+      );
+    })();
+  </script>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="front/assets/chart.css">
+</head>
+
+<body>
+  <!-- AUTH OVERLAY -->
+  <!-- <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-badge">
+        <div class="neural-pulse"></div>
+        Live Execution Protocol
+      </div>
+      <div class="auth-title">Algo<span>Strategy</span></div>
+      <p class="auth-desc">
+        System is in <strong>LIVE</strong> mode. Establish a secure handshake
+        with Upstox to begin data synthesis.
+      </p>
+      <button id="login-btn" class="btn-prime">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+          <polyline points="10 17 15 12 10 7"></polyline>
+          <line x1="15" y1="12" x2="3" y2="12"></line>
+        </svg>
+        Login to upstox Dashboard
+      </button>
+      <div class="auth-input-group">
+        <label>Encrypted Auth Token</label>
+        <input type="text" id="auth-code-input" class="auth-input" placeholder="Paste code from redirected URL..." />
+      </div>
+      <button onclick="submitAuthCode()" class="btn-prime btn-sec">
+        Verify & Start
+      </button>
+    </div>
+  </div> -->
+  <!-- <div class="sidebar">
+    <div class="sidebar-brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+        <polyline points="16 7 22 7 22 13"></polyline>
+      </svg>
+      ALGO STRATEGY
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="sidebar-nav">
+        <div class="nav-item active" onclick="switchScreen('dashboard', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Dashboard
+        </div>
+        <div class="nav-item" onclick="switchScreen('historic', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Historic Data
+        </div>
+        <div class="nav-item" onclick="switchScreen('strategy', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z">
+            </path>
+          </svg>
+          Strategy Manager
+        </div>
+        <div class="nav-item" onclick="switchScreen('orders', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          Trade Orders
+        </div>
+        <div class="nav-item" onclick="switchScreen('performance', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          Performance
+        </div>
+      </div>
+    </div>
+  </div> -->
+
+  <div class="main-content">
+    <!-- REDIRECT TO DASHBOARD -->
+    <script>
+      // Auto-redirect to dashboard
+      window.location.href = 'front/screens/dashboard.html';
+    </script>
+  </div>
+
+  <!-- SHARED FOOTER -->
+  <!-- <div class="footer">
+    <div class="timer-container">
+      <span class="timer-label">Current Candle</span>
+      <span id="candle-time-val" class="timer-value">--:--</span>
+      <div class="stat-divider" style="height: 15px; margin: 0 10px"></div>
+      <span class="timer-label">Next Candle In</span>
+      <span id="candle-timer" class="timer-value">05:00</span>
+    </div>
+    <div style="display: flex; gap: 20px; align-items: center">
+      <div class="bot-status">
+        <div class="status-dot"></div>
+        <span>System Active | v4.0</span>
+      </div>
+    </div>
+    <div id="last-update" style="font-size: 10px">Syncing...</div>
+  </div> -->
+
+  <!-- ORDERS MODAL -->
+  <!-- <div id="orders-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header" style="flex-direction: column; align-items: stretch; gap: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-size: 18px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 10px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            Historical Analysis
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center">
+            <button class="history-btn" onclick="closeTradeModal()" style="background: rgba(255, 255, 255, 0.05); color: var(--dim); border: none; padding: 5px 10px; cursor: pointer;">
+              ✕
+            </button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 20px; border-bottom: 1px solid var(--border); position: relative;">
+          <div id="tab-summary" onclick="switchModalTab('summary')" style="padding-bottom: 8px; cursor: pointer; color: var(--accent); border-bottom: 2px solid var(--accent); font-weight: 600;">Summary</div>
+          <div id="tab-orders" onclick="switchModalTab('orders')" style="padding-bottom: 8px; cursor: pointer; color: var(--dim); font-weight: 600;">Orders</div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="view-summary" style="padding: 24px;">
+          <div class="strategy-grid" style="padding: 0; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+            <div class="strategy-card">
+              <div class="strategy-name">Total Profit</div>
+              <div id="hist-modal-pnl" class="value p-pos" style="font-size: 32px">₹0.00</div>
+              <div class="param-label" style="margin-top: 10px">Period Summary</div>
+            </div>
+            <div class="strategy-card">
+              <div class="strategy-name">Win Rate</div>
+              <div id="hist-modal-winrate" class="value" style="font-size: 32px; color: var(--accent)">0%</div>
+              <div id="hist-modal-pos-neg" class="param-label" style="margin-top: 10px">0 Win / 0 Loss</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-orders" style="display: none;">
+          <table class="trade-table" style="font-size: 13px">
+            <thead>
+              <tr>
+                <th>Entry Time</th>
+                <th>Exit Time</th>
+                <th>Strategy</th>
+                <th>Price In</th>
+                <th>Price Out</th>
+                <th>Reason</th>
+                <th>PnL</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="modal-trade-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <script>
+        function switchModalTab(tab) {
+          document.getElementById('tab-summary').style.color = 'var(--dim)';
+          document.getElementById('tab-summary').style.borderBottom = 'none';
+          document.getElementById('tab-orders').style.color = 'var(--dim)';
+          document.getElementById('tab-orders').style.borderBottom = 'none';
+          
+          document.getElementById('tab-' + tab).style.color = 'var(--accent)';
+          document.getElementById('tab-' + tab).style.borderBottom = '2px solid var(--accent)';
+          
+          if (tab === 'summary') {
+            document.getElementById('view-summary').style.display = 'block';
+            document.getElementById('view-orders').style.display = 'none';
+          } else {
+            document.getElementById('view-summary').style.display = 'none';
+            document.getElementById('view-orders').style.display = 'block';
+          }
+        }
+      </script>
+    </div>
+  </div> -->
+</body>
+
+</html>

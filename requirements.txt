@@ -1,0 +1,13 @@
+flask
+flask-cors
+mysql-connector-python
+pandas
+numpy
+requests
+upstox-python-sdk
+websockets
+python-dotenv
+protobuf
+websocket-client
+pandas_ta
+scipy

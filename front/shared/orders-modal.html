@@ -1,0 +1,82 @@
+<!-- ORDERS MODAL COMPONENT -->
+<div id="orders-modal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header" style="flex-direction: column; align-items: stretch; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-size: 18px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 10px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          Historical Analysis
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <button class="history-btn" onclick="closeTradeModal()" style="background: rgba(255, 255, 255, 0.05); color: var(--dim); border: none; padding: 5px 10px; cursor: pointer;">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div style="display: flex; gap: 20px; border-bottom: 1px solid var(--border); position: relative;">
+        <div id="tab-summary" onclick="switchModalTab('summary')" style="padding-bottom: 8px; cursor: pointer; color: var(--accent); border-bottom: 2px solid var(--accent); font-weight: 600;">Summary</div>
+        <div id="tab-orders" onclick="switchModalTab('orders')" style="padding-bottom: 8px; cursor: pointer; color: var(--dim); font-weight: 600;">Orders</div>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div id="view-summary" style="padding: 24px;">
+        <div class="strategy-grid" style="padding: 0; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+          <div class="strategy-card">
+            <div class="strategy-name">Total Profit</div>
+            <div id="hist-modal-pnl" class="value p-pos" style="font-size: 32px">₹0.00</div>
+            <div class="param-label" style="margin-top: 10px">Period Summary</div>
+          </div>
+          <div class="strategy-card">
+            <div class="strategy-name">Win Rate</div>
+            <div id="hist-modal-winrate" class="value" style="font-size: 32px; color: var(--accent)">0%</div>
+            <div id="hist-modal-pos-neg" class="param-label" style="margin-top: 10px">0 Win / 0 Loss</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-orders" style="display: none;">
+        <table class="trade-table" style="font-size: 13px">
+          <thead>
+            <tr>
+              <th>Entry Time</th>
+              <th>Exit Time</th>
+              <th>Strategy</th>
+              <th>Price In</th>
+              <th>Price Out</th>
+              <th>Reason</th>
+              <th>PnL</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="modal-trade-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      function switchModalTab(tab) {
+        document.getElementById('tab-summary').style.color = 'var(--dim)';
+        document.getElementById('tab-summary').style.borderBottom = 'none';
+        document.getElementById('tab-orders').style.color = 'var(--dim)';
+        document.getElementById('tab-orders').style.borderBottom = 'none';
+        
+        document.getElementById('tab-' + tab).style.color = 'var(--accent)';
+        document.getElementById('tab-' + tab).style.borderBottom = '2px solid var(--accent)';
+        
+        if (tab === 'summary') {
+          document.getElementById('view-summary').style.display = 'block';
+          document.getElementById('view-orders').style.display = 'none';
+        } else {
+          document.getElementById('view-summary').style.display = 'none';
+          document.getElementById('view-orders').style.display = 'block';
+        }
+      }
+    </script>
+  </div>
+</div>

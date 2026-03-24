@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Performance Analysis | Algo Strategy</title>
+
+    <link rel="stylesheet" href="../assets/css/chart.css" />
+
+    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    <link
+      rel="icon"
+      type="image/png"
+      href="../assets/img/algo-strategy-favicon.png"
+    />
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+      (function () {
+        const savedSource =
+          localStorage.getItem("algo_data_source") || "current_data.js";
+        document.write(
+          '<script src="../../' +
+            savedSource +
+            "?v=" +
+            new Date().getTime() +
+            '"><\/script>',
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <script>
+      // Include components using centralized loader to prevent flicker
+      includeComponent("../shared/auth-overlay.html", "body", "afterbegin");
+      includeComponent("../shared/sidebar.html", ".main-content", "beforebegin", true);
+      includeComponent("../shared/footer.html", "body", "beforeend");
+      includeComponent("../shared/orders-modal.html", "body", "beforeend");
+    </script>
+
+    <div class="main-content">
+      <!-- PERFORMANCE SCREEN -->
+      <div id="screen-performance" class="screen active">
+        <div class="screen-header">
+          <div class="screen-title">Performance Analysis</div>
+          <div style="display: flex; gap: 12px; align-items: center">
+            <div
+              class="range-selector"
+              style="
+                display: flex;
+                align-items: center;
+                background: rgba(13, 17, 23, 0.6);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 4px 16px;
+                gap: 12px;
+                backdrop-filter: blur(8px);
+                transition: all 0.2s;
+              "
+              onmouseover="this.style.borderColor = 'var(--accent)'"
+              onmouseout="this.style.borderColor = 'var(--border)'"
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  cursor: pointer;
+                "
+                onclick="
+                  try {
+                    document.getElementById('perf-date-from').showPicker();
+                  } catch (e) {
+                    document.getElementById('perf-date-from').focus();
+                  }
+                "
+              >
+                <span
+                  style="
+                    font-size: 9px;
+                    color: var(--accent);
+                    font-weight: 800;
+                    text-transform: uppercase;
+                  "
+                  >From</span
+                >
+                <input
+                  type="date"
+                  id="perf-date-from"
+                  class="param-value"
+                  style="
+                    border: none;
+                    background: transparent;
+                    color: var(--text);
+                    font-size: 13px;
+                    font-family: inherit;
+                    cursor: pointer;
+                    outline: none;
+                  "
+                />
+              </div>
+              <div
+                style="height: 20px; width: 1px; background: var(--border)"
+              ></div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  cursor: pointer;
+                "
+                onclick="
+                  try {
+                    document.getElementById('perf-date-to').showPicker();
+                  } catch (e) {
+                    document.getElementById('perf-date-to').focus();
+                  }
+                "
+              >
+                <span
+                  style="
+                    font-size: 9px;
+                    color: var(--accent);
+                    font-weight: 800;
+                    text-transform: uppercase;
+                  "
+                  >To</span
+                >
+                <input
+                  type="date"
+                  id="perf-date-to"
+                  class="param-value"
+                  style="
+                    border: none;
+                    background: transparent;
+                    color: var(--text);
+                    font-size: 13px;
+                    font-family: inherit;
+                    cursor: pointer;
+                    outline: none;
+                  "
+                />
+              </div>
+            </div>
+            <button
+              class="history-btn"
+              style="
+                background: var(--accent);
+                color: white;
+                font-weight: 700;
+                padding: 5px 20px;
+                font-size: 14px;
+              "
+              onclick="applyPerformanceFilter()"
+            >
+              Apply Filter
+            </button>
+          </div>
+        </div>
+
+        <div class="strategy-grid">
+          <div class="strategy-card">
+            <div class="strategy-name">Total Profit</div>
+            <div id="perf-pnl" class="value p-pos" style="font-size: 32px">
+              ₹0.00
+            </div>
+            <div class="param-label" style="margin-top: 10px">
+              Period Summary
+            </div>
+          </div>
+          <div class="strategy-card">
+            <div class="strategy-name">Win Rate</div>
+            <div
+              id="perf-winrate"
+              class="value"
+              style="font-size: 32px; color: var(--accent)"
+            >
+              0%
+            </div>
+            <div id="perf-pos-neg" class="param-label" style="margin-top: 10px">
+              0 Win / 0 Loss
+            </div>
+          </div>
+          <div class="strategy-card">
+            <div class="strategy-name">ROI Summary</div>
+            <ul class="strategy-details">
+              <li>
+                <span class="detail-label">Total Return</span>
+                <span id="perf-roi" class="detail-value">0%</span>
+              </li>
+              <li>
+                <span class="detail-label">Current Drawdown</span>
+                <span
+                  id="perf-dd"
+                  class="detail-value"
+                  style="color: var(--bear)"
+                  >0%</span
+                >
+              </li>
+              <li>
+                <span class="detail-label">Investment Cap</span>
+                <span class="detail-value">₹10,00,000</span>
+              </li>
+            </ul>
+          </div>
+          <div class="strategy-card">
+            <div class="strategy-name">Trading Volume</div>
+            <ul class="strategy-details">
+              <li>
+                <span class="detail-label">Total Trades</span>
+                <span id="perf-trades" class="detail-value">0</span>
+              </li>
+              <li>
+                <span class="detail-label">Avg Profit/Trade</span>
+                <span id="perf-avg-profit" class="detail-value">₹0.00</span>
+              </li>
+              <li>
+                <span class="detail-label">Peak PnL</span>
+                <span
+                  id="perf-peak"
+                  class="detail-value"
+                  style="color: var(--bull)"
+                  >₹0.00</span
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </body>
+
+  <script src="../assets/js/performance.js"></script>
+</html>

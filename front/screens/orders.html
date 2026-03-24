@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Trade Orders | Algo Strategy</title>
+
+    <link rel="stylesheet" href="../assets/css/chart.css" />
+
+    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    <link
+      rel="icon"
+      type="image/png"
+      href="../assets/img/algo-strategy-favicon.png"
+    />
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+      (function () {
+        const savedSource =
+          localStorage.getItem("algo_data_source") || "current_data.js";
+        document.write(
+          '<script src="../../' +
+            savedSource +
+            "?v=" +
+            new Date().getTime() +
+            '"><\/script>',
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <script>
+      // Include components using centralized loader to prevent flicker
+      includeComponent("../shared/auth-overlay.html", "body", "afterbegin");
+      includeComponent("../shared/sidebar.html", ".main-content", "beforebegin", true);
+      includeComponent("../shared/footer.html", "body", "beforeend");
+      includeComponent("../shared/orders-modal.html", "body", "beforeend");
+    </script>
+
+    <div class="main-content">
+      <!-- ORDERS SCREEN -->
+      <div id="screen-orders" class="screen active">
+        <div class="screen-header">
+          <div class="screen-title">Trade Orders History</div>
+        </div>
+        <div style="padding: 0 32px; overflow-y: auto; flex: 1">
+          <table class="trade-table" style="font-size: 13px">
+            <thead>
+              <tr>
+                <th>Entry Time</th>
+                <th>Exit Time</th>
+                <th>Strategy</th>
+                <th>Entry Basis & Explanation</th>
+                <th>Entry Price</th>
+                <th>Exit Price</th>
+                <th>Reason</th>
+                <th>PnL</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="trade-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script src="../assets/js/trade-orders.js"></script>
+</html>

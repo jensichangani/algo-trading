@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<title>Historic Data | Algo Strategy</title>
+
+<link rel="stylesheet" href="../assets/css/chart.css">
+
+<script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+<link rel="icon" type="image/png" href="../assets/img/algo-strategy-favicon.png" />
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<script src="../assets/js/common.js"></script>
+</head>
+  <!-- AUTH OVERLAY -->
+  <script>
+    // Include components using centralized loader to prevent flicker
+    includeComponent("../shared/auth-overlay.html", "body", "afterbegin");
+    includeComponent("../shared/sidebar.html", ".main-content", "beforebegin", true);
+    includeComponent("../shared/footer.html", "body", "beforeend");
+    includeComponent("../shared/orders-modal.html", "body", "beforeend");
+  </script>
+
+  <div class="main-content">
+    <!-- HISTORIC SCREEN -->
+    <div id="screen-historic" class="screen active" style="position: relative">
+      <!-- Scoped Loader -->
+      <div id="global-loader" class="loader-overlay">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Analyzing CSV Data...</div>
+        <div id="loader-progress" class="loader-progress" style="margin-top: 10px; font-size: 24px; font-weight: 800; color: var(--accent); display: none;">0%</div>
+      </div>
+      
+      <div class="screen-header">
+        <div class="screen-title">Historic Data Analysis</div>
+        <div style="display: flex; gap: 12px; align-items: center">
+          <!-- FROM FILTER -->
+          <div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start;">
+            <span style="font-size: 9px; color: var(--dim); font-weight: 700; text-transform: uppercase;">From</span>
+            <div style="display: flex; gap: 4px">
+              <select id="hist-from-year" class="rule-select" style="width: 75px !important; height: 32px !important">
+                <option value="">Year</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+              </select>
+              <select id="hist-from-month" class="rule-select" style="width: 80px !important; height: 32px !important">
+                <option value="">Month</option>
+                <option value="1">Jan</option>
+                <option value="2">Feb</option>
+                <option value="3">Mar</option>
+                <option value="4">Apr</option>
+                <option value="5">May</option>
+                <option value="6">Jun</option>
+                <option value="7">Jul</option>
+                <option value="8">Aug</option>
+                <option value="9">Sep</option>
+                <option value="10">Oct</option>
+                <option value="11">Nov</option>
+                <option value="12">Dec</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- TO -->
+          <div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start;">
+            <span style="font-size: 9px; color: var(--dim); font-weight: 700; text-transform: uppercase;">To</span>
+            <div style="display: flex; gap: 4px">
+              <select id="hist-to-year" class="rule-select" style="width: 75px !important; height: 32px !important">
+                <option value="">Year</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+              </select>
+              <select id="hist-to-month" class="rule-select" style="width: 80px !important; height: 32px !important">
+                <option value="">Month</option>
+                <option value="1">Jan</option>
+                <option value="2">Feb</option>
+                <option value="3">Mar</option>
+                <option value="4">Apr</option>
+                <option value="5">May</option>
+                <option value="6">Jun</option>
+                <option value="7">Jul</option>
+                <option value="8">Aug</option>
+                <option value="9">Sep</option>
+                <option value="10">Oct</option>
+                <option value="11">Nov</option>
+                <option value="12">Dec</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- STRATEGY TABLE SELECTOR -->
+          <div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start;">
+            <span style="font-size: 9px; color: var(--dim); font-weight: 700; text-transform: uppercase;">Strategy Table</span>
+            <select id="hist-table-selector" class="rule-select" style="width: 140px !important; height: 32px !important">
+              <option value="strategies">Default (V1) [5m]</option>
+              <option value="strategies_15_min">15 Min Strategies</option>
+              <option value="strategies_v2">Advanced (V2) [1Hr]</option>
+            </select>
+          </div>
+
+          <button class="history-btn" style="background: var(--accent); color: white; font-weight: 700; padding: 5px 20px; box-shadow: 0 4px 12px rgba(88, 166, 255, 0.2); font-size: 15px;" onclick="executeHistoricFilter()">
+            Filter
+          </button>
+          <button class="history-btn" style="background: var(--bull); color: white; font-weight: 700; padding: 5px 16px; font-size: 15px;" onclick="document.getElementById('file-upload').click()">
+            + Upload CSV
+          </button>
+        </div>
+        <input type="file" id="file-upload" accept=".csv, .xlsx" style="display: none" onchange="handleFileUpload(event)" />
+      </div>
+
+      <!-- HISTORIC RESULTS AREA -->
+      <div id="historic-results" style="display: none; flex-direction: column; flex: 1; overflow: hidden;">
+        <div class="dashboard" style="background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--border);">
+          <div class="stat-card">
+            <span class="label">Instrument</span>
+            <span id="hist-display-symbol" class="value" style="color: var(--accent)">NIFTY FUT</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-card">
+            <span class="label">Analysis PnL</span>
+            <span id="hist-display-pnl" class="value">₹0.00</span>
+          </div>
+          <div class="stat-card">
+            <span class="label">Total Trades</span>
+            <span id="hist-display-trades" class="value">0</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="ohlc-grid">
+            <div><span>OPEN</span><strong id="vh-o">-</strong></div>
+            <div><span>HIGH</span><strong id="vh-h">-</strong></div>
+            <div><span>LOW</span><strong id="vh-l">-</strong></div>
+            <div><span>CLOSE</span><strong id="vh-c">-</strong></div>
+            <div><span>VOLUME</span><strong id="vh-v">-</strong></div>
+            <div style="grid-column: span 5; height: 1px; background: var(--border); margin: 4px 0;"></div>
+            <div><span>BODY</span><strong id="vh-b">-</strong></div>
+            <div><span>HEAD</span><strong id="vh-he">-</strong></div>
+            <div><span>TAIL</span><strong id="vh-ta">-</strong></div>
+            <div style="grid-column: span 2"></div>
+            <div style="grid-column: span 5; height: 1px; background: var(--border); margin: 6px 0;"></div>
+            <div><span>SMA5</span><strong id="vh-sma5">-</strong></div>
+            <div><span>EMA20</span><strong id="vh-ema20">-</strong></div>
+            <div><span>SMA100</span><strong id="vh-sma100">-</strong></div>
+            <div><span>RSI2</span><strong id="vh-rsi2">-</strong></div>
+            <div><span>ADX14</span><strong id="vh-adx14">-</strong></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
+            <button class="history-btn" onclick="openTradeModal()" style="padding: 6px 16px; font-size: 11px; background: rgba(88, 166, 255, 0.1); color: #58a6ff; border-radius: 20px;">
+              View Orders
+            </button>
+            <div class="live-tag" style="margin-left: 0; border-color: var(--dim); color: var(--dim); background: rgba(139, 148, 158, 0.1);">
+              <span class="dot" style="background: var(--dim); box-shadow: none; animation: none;"></span>HISTORIC
+            </div>
+          </div>
+        </div>
+
+        <div id="hist-chart-container" style="position: relative;">
+          <!-- Floating Chart Legend (Upstox Style) -->
+          <div id="hist-chart-legend" style="position: absolute; top: 15px; left: 15px; z-index: 100; pointer-events: none; font-family: 'Inter', sans-serif; font-size: 11px; color: #8b949e; display: flex; flex-direction: column; gap: 4px; background: rgba(5,7,10,0.6); padding: 8px; border-radius: 4px; backdrop-filter: blur(4px);">
+            <div id="hl-symbol" style="font-weight: 800; color: #fff; font-size: 12px; margin-bottom: 2px;">STRATEGY ANALYSIS</div>
+            <div style="display: flex; gap: 12px;">
+              <span style="color: #10b981;">SMA 5 <strong id="hl-sma5" style="color:#fff">-</strong></span>
+              <span style="color: #58a6ff;">EMA 20 <strong id="hl-ema20" style="color:#fff">-</strong></span>
+              <span style="color: #f59e0b;">SMA 100 <strong id="hl-sma100" style="color:#fff">-</strong></span>
+            </div>
+            <div style="display: flex; gap: 12px;">
+              <span style="color: #8b5cf6;">RSI 2 <strong id="hl-rsi2" style="color:#fff">-</strong></span>
+              <span style="color: #ef4444;">ADX 14 <strong id="hl-adx14" style="color:#fff">-</strong></span>
+            </div>
+          </div>
+          <div id="hist-chart" style="width: 100%; height: 100%"></div>
+        </div>
+      </div>
+
+      <div id="upload-placeholder" class="upload-area" onclick="document.getElementById('file-upload').click()">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <div style="font-size: 18px; font-weight: 600">
+          Drag and Drop CSV or click to browse
+        </div>
+        <div style="color: var(--dim)">
+          Upload historical candlestick data to visualize and backtest
+        </div>
+      </div>
+      <div id="historic-file-list" style="padding: 0 32px">
+        <!-- Files will be listed here -->
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ORDERS MODAL -->
+  <div id="orders-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header" style="flex-direction: column; align-items: stretch; gap: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-size: 18px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 10px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            Historical Analysis
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center">
+            <button class="history-btn" onclick="closeTradeModal()" style="background: rgba(255, 255, 255, 0.05); color: var(--dim); border: none; padding: 5px 10px; cursor: pointer;">
+              ✕
+            </button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 20px; border-bottom: 1px solid var(--border); position: relative;">
+          <div id="tab-summary" onclick="switchModalTab('summary')" style="padding-bottom: 8px; cursor: pointer; color: var(--accent); border-bottom: 2px solid var(--accent); font-weight: 600;">Summary</div>
+          <div id="tab-orders" onclick="switchModalTab('orders')" style="padding-bottom: 8px; cursor: pointer; color: var(--dim); font-weight: 600;">Orders</div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="view-summary" style="padding: 24px;">
+          <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+            <button onclick="downloadTradeHistoryCSV('summary')" class="history-btn" style="background: rgba(46, 160, 67, 0.1); color: #3fb950; border-radius: 6px; padding: 6px 14px; font-size: 12px; display: flex; align-items: center; gap: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download Report
+            </button>
+          </div>
+          <div class="strategy-grid" style="padding: 0; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div class="strategy-card">
+              <div class="strategy-name">Total Profit</div>
+              <div id="hist-modal-pnl" class="value p-pos" style="font-size: 32px">₹0.00</div>
+              <div class="param-label" style="margin-top: 10px">Period Summary</div>
+            </div>
+            <div class="strategy-card">
+              <div class="strategy-name">Win Rate</div>
+              <div id="hist-modal-winrate" class="value" style="font-size: 32px; color: var(--accent)">0%</div>
+              <div id="hist-modal-pos-neg" class="param-label" style="margin-top: 10px">0 Win / 0 Loss</div>
+            </div>
+            <div class="strategy-card">
+              <div class="strategy-name">ROI Summary</div>
+              <ul class="strategy-details">
+                <li>
+                  <span class="detail-label">Total Return</span>
+                  <span id="hist-modal-roi" class="detail-value" style="color: var(--accent); font-weight: 700;">0%</span>
+                </li>
+                <li>
+                  <span class="detail-label">Current Drawdown</span>
+                  <span id="hist-modal-dd" class="detail-value" style="color: var(--bear)">0%</span>
+                </li>
+                <li>
+                  <span class="detail-label">Investment Cap</span>
+                  <span class="detail-value">₹10,00,000</span>
+                </li>
+              </ul>
+            </div>
+            <div class="strategy-card">
+              <div class="strategy-name">Trading Volume</div>
+              <ul class="strategy-details">
+                <li>
+                  <span class="detail-label">Total Trades</span>
+                  <span id="hist-modal-trades" class="detail-value">0</span>
+                </li>
+                <li>
+                  <span class="detail-label">Avg Profit/Trade</span>
+                  <span id="hist-modal-avg-profit" class="detail-value">₹0.00</span>
+                </li>
+                <li>
+                  <span class="detail-label">Peak PnL</span>
+                  <span id="hist-modal-peak" class="detail-value" style="color: var(--bull)">₹0.00</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-orders" style="display: none; padding: 24px;">
+          <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+            <button onclick="downloadTradeHistoryCSV('orders')" class="history-btn" style="background: rgba(46, 160, 67, 0.1); color: #3fb950; border-radius: 6px; padding: 6px 14px; font-size: 12px; display: flex; align-items: center; gap: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download Trades
+            </button>
+          </div>
+          <table class="trade-table" style="font-size: 13px">
+            <thead>
+              <tr>
+                <th>Entry Time</th>
+                <th>Exit Time</th>
+                <th>Strategy</th>
+                <th>Price In</th>
+                <th>Price Out</th>
+                <th>Reason</th>
+                <th>PnL</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="modal-trade-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+  <script src="../assets/js/historic.js"></script>
+  <script src="../assets/js/trade-orders.js"></script>
+</body>
+</html>

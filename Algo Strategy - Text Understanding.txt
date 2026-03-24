@@ -1,0 +1,128 @@
+Based on the analysis of the provided Python script (`upstox_live_algo_trading_strategy_1_bulish.py`), here is a structural breakdown and infographic content describing how this algorithmic trading bot functions.
+
+### 📊 **Infographic: Upstox Live Algo Trading Architecture**
+
+This script is a **Long-Only (Bullish)** intraday trading bot designed for Upstox. It consumes live market data, constructs 5-minute candlesticks internally, and applies four specific price-action strategies to generate Buy signals.
+
+---
+
+### **1. Initialization & Connection**
+
+The bot starts by setting up the environment and establishing a secure connection to the brokerage.
+
+* **Authentication:** Uses OAuth2 protocol to generate an `access_token` via the Upstox API.
+* **Asset Subscription:** It subscribes to a specific instrument (Instrument Token: `NSE_FO|54452`) to receive live data feeds.
+* **Time Check:** It validates that the market is open (09:15 to 15:30) before processing data.
+
+---
+
+### **2. The Data Engine: From Ticks to Candles**
+
+Since the WebSocket provides tick-by-tick data (LTP), the script must build its own historical data structure.
+
+* **Input:** Real-time "Last Traded Price" (LTP) via WebSocket `on_message`.
+* **Processing:**
+* The `create_candlestick` function aggregates ticks into **5-minute intervals**.
+* It tracks `Open`, `High`, `Low`, and `Close` for the current timeframe.
+* Completed candles are stored in a rolling buffer (keeping the last 5 candles) and saved to `candlestick_data.csv`.
+
+
+
+---
+
+### **3. The Brain: Strategy Decision Logic**
+
+Once a candle closes, the `check_trading_signal()` function analyzes the geometry of the candles (Body, Tail/Wick, Head) to generate a **BUY** signal. It employs four distinct logic sets:
+
+#### **Strategy 1: Momentum Continuation**
+
+* **Logic:** Requires 2 consecutive bullish candles.
+* **Conditions:**
+* Current Tail  .
+* Current Close > Previous Close.
+* Current Low > Previous Low.
+
+
+* **Risk Setup:** Fixed Target (100 pts), Fixed Stop Loss (35 pts).
+
+#### **Strategy 2: The "Long Tail" Hammer**
+
+* **Logic:** A single bullish candle indicating strong rejection of lower prices.
+* **Conditions:**
+* .
+* Body  15 points.
+* Head is smaller than both Body and Tail.
+
+
+* **Risk Setup:** Target is  (Max 100); Stop Loss is the Candle Low.
+
+#### **Strategy 3: Standard Rejection**
+
+* **Logic:** Similar to Strategy 2 but less aggressive.
+* **Conditions:**
+* .
+* Head < 5 points.
+* Body  15 points.
+
+
+* **Risk Setup:** Target is  (Max 100); Stop Loss is the Candle Low.
+
+#### **Strategy 4: The "Big Body" Breakout**
+
+* **Logic:** A massive bullish candle engulfing previous price action.
+* **Conditions:**
+* Body > 20 points.
+* Very small tail () and small head.
+* Checks previous 2 candles to ensure a trend reversal or continuation context.
+
+
+* **Risk Setup:** Dynamic Target based on body size (Max 40); Dynamic Stop Loss.
+
+---
+
+### **4. Execution & Risk Management**
+
+When a signal is confirmed, the bot simulates the trade execution (actual API ordering is currently commented out in the script).
+
+* **Position Sizing:** Fixed quantity of **75** units (typically 1-3 lots depending on the instrument).
+* **Entry:** Logs the entry price and time locally.
+* **Exit Logic (Sell):**
+* It monitors live LTP against the calculated `TARGET_PRICE_DIFF` and `STOP_LOSS_DIFF`.
+* If Target or SL is hit, it logs the exit and calculates Profit/Loss (minus brokerage).
+
+
+
+---
+
+### **5. Alerting & Logging Ecosystem**
+
+The bot keeps the user informed through multiple channels.
+
+* **Local Logging:**
+* `trade_data.csv`: Stores entry/exit time, prices, profit, and strategy used.
+* `candlestick_data.csv`: Stores the generated market data.
+
+
+* **Remote Notification:**
+* **WhatsApp:** Sends HTTP POST requests to a custom API (`vedikin.com`) to deliver messages to a specific phone number upon Entry and Exit events.
+
+
+
+### **Summary Flowchart**
+
+1. **Start**  Auth Upstox.
+2. **Loop:** Listen to WebSocket.
+3. **Process:** Update Candle  Is Candle Closed?
+* *No:* Continue Listening.
+* *Yes:* **Check Strategies (1, 2, 3, 4)**.
+
+
+4. **Decision:**
+* *Signal Found:* **Enter Long** (Log to CSV + WhatsApp).
+* *In Position:* Check LTP vs (Entry + Target) or (Entry - SL).
+* *Hit:* **Exit Position** (Log Profit + WhatsApp).
+
+
+
+
+5. **Repeat.**
